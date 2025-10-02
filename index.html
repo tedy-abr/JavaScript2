@@ -6,22 +6,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>javascript2</title>
   </head>
-  <body>
+  <body class="bg-slate-50 text-slate-800">
     <header id="header"></header>
-    <div>
-      <div>
-        <h1>SocialHub</h1>
-        <h2>Connect with friends and share your world</h2>
+    <main class="mx-auto flex max-w-5xl flex-col gap-10 px-6 py-16">
+      <div class="space-y-4">
+        <h1 class="text-5xl font-bold text-slate-900">SocialHub</h1>
+        <h2 class="text-xl text-slate-600">Connect with friends and share your world</h2>
       </div>
-      <div>
-        <p>
-          Join millions of people sharing their stories, connecting with
-          friends, and discovering new communities on SocialHub.
+      <div class="max-w-lg space-y-6">
+        <p class="text-slate-600">
+          Join millions of people sharing their stories, connecting with friends,
+          and discovering new communities on SocialHub.
         </p>
-        <a href="register.html">Join now</a>
-        <a href="login.html">Login</a>
+        <div class="flex flex-wrap items-center gap-4">
+          <a
+            href="register.html"
+            class="rounded-md bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow hover:bg-blue-700"
+            >Join now</a
+          >
+          <a
+            href="login.html"
+            class="rounded-md border border-blue-600 px-6 py-3 text-sm font-semibold text-blue-600 hover:bg-blue-50"
+            >Login</a
+          >
+        </div>
       </div>
-    </div>
+    </main>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

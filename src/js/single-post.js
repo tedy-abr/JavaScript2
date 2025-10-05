@@ -95,6 +95,34 @@ async function deleteComment(postId, commentId) {
   }
 }
 
+// React to a post (like/unlike)
+async function reactToPost(postId) {
+  const token = getToken();
+  const url = `${BASE_URL}social/posts/${postId}/react/👍`;
+
+  try {
+    const response = await fetch(url, {
+      method: "PUT",
+      headers: {
+        "X-Noroff-API-Key": API_KEY,
+        "Authorization": `Bearer ${token}`,
+      },
+    });
+
+    if (response.ok) {
+      const result = await response.json();
+      return result.data;
+    } else {
+      const errorData = await response.json();
+      console.error("Failed to react to post:", errorData);
+      return null;
+    }
+  } catch (error) {
+    console.error("Error reacting to post:", error);
+    return null;
+  }
+}
+
 // Get the post ID from the URL query parameters
 function getPostIdFromUrl() {
   const urlParamsString = window.location.search;
@@ -230,6 +258,30 @@ async function handleCommentsContainerClick(event) {
   }
 }
 
+// Handle clicks on the post container (for reaction buttons)
+async function handlePostContainerClick(event) {
+  const reactButton = event.target.closest(".react-button");
+
+  if (reactButton) {
+    const postId = reactButton.dataset.postId;
+    const result = await reactToPost(postId);
+
+    if (result) {
+      const reactionsCountSpan = document.getElementById(
+        `reactions-count-${postId}`
+      );
+
+      let newTotalReactions = 0;
+      for (let i = 0; i < result.reactions.length; i++) {
+        newTotalReactions += result.reactions[i].count;
+      }
+      reactionsCountSpan.textContent = newTotalReactions;
+    } else {
+      alert("Failed to update reaction. Please try again.");
+    }
+  }
+}
+
 // Attach event listener to the comment form
 const commentForm = document.getElementById("comment-form");
 commentForm.addEventListener("submit", handleCommentSubmit);
@@ -237,5 +289,9 @@ commentForm.addEventListener("submit", handleCommentSubmit);
 // Attach event listener to the comments container for delete buttons
 const commentsContainer = document.getElementById("comments-container");
 commentsContainer.addEventListener("click", handleCommentsContainerClick);
+
+// Attach event listener to the post container for reaction buttons
+const postContainer = document.getElementById("post-container");
+postContainer.addEventListener("click", handlePostContainerClick);
 
 displaySinglePost();

@@ -104,6 +104,33 @@ async function followProfile(username) {
   }
 }
 
+async function unfollowProfile(username) {
+  const token = getToken();
+  const url = `${BASE_URL}social/profiles/${username}/unfollow`;
+
+  try {
+    const response = await fetch(url, {
+      method: "PUT",
+      headers: {
+        "X-Noroff-API-Key": API_KEY,
+        "Authorization": `Bearer ${token}`,
+      },
+    });
+
+    if (response.ok) {
+      const result = await response.json();
+      return result.data;
+    } else {
+      const errorData = await response.json();
+      console.error("Failed to unfollow profile:", errorData);
+      return null;
+    }
+  } catch (error) {
+    console.error("Error unfollowing profile:", error);
+    return null;
+  }
+}
+
 function displayProfileHeader(profileData, loggedInUser) {
   const profileContainer = document.getElementById("profile-container");
   const avatarUrl = profileData.avatar?.url || "https://picsum.photos/128";
@@ -189,35 +216,49 @@ async function handlePostManagementClick(event) {
 }
 
 async function handleProfileInteraction(event) {
-  if (
-    event.target.matches(".follow-button") &&
-    event.target.textContent.trim() === "Follow"
-  ) {
+  if (event.target.matches(".follow-button")) {
+    const followButton = event.target;
     const params = new URLSearchParams(window.location.search);
     const profileName = params.get("name");
 
     if (!profileName) {
-      alert("Could not find the profile to follow.");
+      alert("Could not find the profile to interact with.");
       return;
     }
 
-    const followButton = event.target;
+    const currentAction = followButton.textContent.trim();
     followButton.disabled = true;
-    followButton.textContent = "Following...";
 
-    const result = await followProfile(profileName);
+    let result;
+
+    if (currentAction === "Follow") {
+      followButton.textContent = "Following...";
+      result = await followProfile(profileName);
+    } else {
+      followButton.textContent = "Unfollowing...";
+      result = await unfollowProfile(profileName);
+    }
 
     if (result) {
-      followButton.textContent = "Unfollow";
-      followButton.classList.remove("bg-blue-600", "text-white");
-      followButton.classList.add("bg-gray-300", "text-gray-800");
+      const loggedInUser = getUser();
+      const isNowFollowing = result.followers.some(
+        (follower) => follower.name === loggedInUser.name
+      );
+      followButton.textContent = isNowFollowing ? "Unfollow" : "Follow";
+      if (isNowFollowing) {
+        followButton.classList.remove("bg-blue-600", "text-white");
+        followButton.classList.add("bg-gray-300", "text-gray-800");
+      } else {
+        followButton.classList.remove("bg-gray-300", "text-gray-800");
+        followButton.classList.add("bg-blue-600", "text-white");
+      }
       const followersCountSpan = document.getElementById("followers-count");
-
       followersCountSpan.textContent = result.followers.length;
     } else {
-      alert("Failed to follow the user. Please try again.");
-      followButton.textContent = "Follow";
+      alert("Something went wrong. Please try again.");
+      followButton.textContent = currentAction;
     }
+
     followButton.disabled = false;
   }
 }

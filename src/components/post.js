@@ -1,0 +1,53 @@
+export function createPostCard(post, isClickable = true) {
+  const authorAvatar = post.author?.avatar?.url || "https://picsum.photos/48";
+  const authorName = post.author?.name || "Unknown Author";
+  const postImage = post.media?.url;
+  const postImageAlt = post.media?.alt || post.title;
+  const postDate = new Date(post.created).toLocaleDateString();
+
+  let linkStart = "";
+  let linkEnd = "";
+  let articleClasses = "bg-white rounded-xl shadow-md overflow-hidden";
+  let titleClasses = "text-xl font-semibold text-gray-900 mb-2";
+
+  if (isClickable) {
+    linkStart = `<a href="single-post.html?id=${post.id}" class="block group">`;
+    linkEnd = `</a>`;
+
+    articleClasses += " transition-shadow group-hover:shadow-lg";
+    titleClasses += " transition-colors group-hover:text-blue-600";
+  }
+
+  return `
+    ${linkStart}
+      <article class="${articleClasses}">
+        <div class="flex items-center gap-3 px-6 py-4">
+          <img
+            src="${authorAvatar}"
+            alt="${authorName}'s avatar"
+            class="w-12 h-12 rounded-full object-cover"
+          />
+          <div>
+            <span class="text-sm font-medium text-gray-700">${authorName}</span>
+            <p class="text-xs text-slate-500">Posted on: ${postDate}</p>
+          </div>
+        </div>
+        <div class="px-6 py-4 border-t border-gray-100 space-y-4">
+          <h2 class="${titleClasses}">${post.title}</h2>
+          
+          ${
+            postImage
+              ? `<img src="${postImage}" alt="${postImageAlt}" class="w-full h-auto max-h-96 object-cover rounded-md" />`
+              : ""
+          }
+          
+          ${post.body ? `<p class="text-gray-600">${post.body}</p>` : ""}
+        </div>
+        <div class="flex items-center justify-between text-sm text-gray-500 border-t border-gray-100 px-6 py-4">
+          <span>❤️ ${post._count.reactions} Reactions</span>
+          <span>💬 ${post._count.comments} Comments</span>
+        </div>
+      </article>
+    ${linkEnd}
+  `;
+}

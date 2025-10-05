@@ -77,6 +77,33 @@ async function deletePost(postId) {
   }
 }
 
+async function followProfile(username) {
+  const token = getToken();
+  const url = `${BASE_URL}social/profiles/${username}/follow`;
+
+  try {
+    const response = await fetch(url, {
+      method: "PUT",
+      headers: {
+        "X-Noroff-API-Key": API_KEY,
+        "Authorization": `Bearer ${token}`,
+      },
+    });
+
+    if (response.ok) {
+      const result = await response.json();
+      return result.data;
+    } else {
+      const errorData = await response.json();
+      console.error("Failed to follow profile:", errorData);
+      return null;
+    }
+  } catch (error) {
+    console.error("Error following profile:", error);
+    return null;
+  }
+}
+
 function displayProfileHeader(profileData, loggedInUser) {
   const profileContainer = document.getElementById("profile-container");
   const avatarUrl = profileData.avatar?.url || "https://picsum.photos/128";
@@ -102,7 +129,7 @@ function displayProfileHeader(profileData, loggedInUser) {
         <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">${profileData.name}</h1>
         <p class="text-sm text-gray-500">${profileData.email}</p>
         <div class="flex gap-4 text-sm text-gray-600 pt-2">
-          <span>${profileData._count.followers} Followers</span>
+          <span><span id="followers-count">${profileData._count.followers}</span> Followers</span>
           <span>${profileData._count.following} Following</span>
         </div>
         ${followButtonHTML}
@@ -161,6 +188,40 @@ async function handlePostManagementClick(event) {
   }
 }
 
+async function handleProfileInteraction(event) {
+  if (
+    event.target.matches(".follow-button") &&
+    event.target.textContent.trim() === "Follow"
+  ) {
+    const params = new URLSearchParams(window.location.search);
+    const profileName = params.get("name");
+
+    if (!profileName) {
+      alert("Could not find the profile to follow.");
+      return;
+    }
+
+    const followButton = event.target;
+    followButton.disabled = true;
+    followButton.textContent = "Following...";
+
+    const result = await followProfile(profileName);
+
+    if (result) {
+      followButton.textContent = "Unfollow";
+      followButton.classList.remove("bg-blue-600", "text-white");
+      followButton.classList.add("bg-gray-300", "text-gray-800");
+      const followersCountSpan = document.getElementById("followers-count");
+
+      followersCountSpan.textContent = result.followers.length;
+    } else {
+      alert("Failed to follow the user. Please try again.");
+      followButton.textContent = "Follow";
+    }
+    followButton.disabled = false;
+  }
+}
+
 async function setupProfilePage() {
   const profileContainer = document.getElementById("profile-container");
   const postsContainer = document.getElementById("profile-posts-container");
@@ -174,6 +235,7 @@ async function setupProfilePage() {
   if (!profileNameToDisplay) {
     profileNameToDisplay = loggedInUser.name;
   }
+
   const [profileData, profilePosts] = await Promise.all([
     fetchProfile(profileNameToDisplay),
     fetchProfilePosts(profileNameToDisplay),
@@ -181,6 +243,7 @@ async function setupProfilePage() {
 
   if (profileData) {
     displayProfileHeader(profileData, loggedInUser);
+    profileContainer.addEventListener("click", handleProfileInteraction);
   } else {
     profileContainer.innerHTML = createMessage(
       `Could not find a profile named "${profileNameToDisplay}".`,
@@ -191,14 +254,12 @@ async function setupProfilePage() {
 
   if (profilePosts) {
     displayProfilePosts(profilePosts, loggedInUser);
+    postsContainer.addEventListener("click", handlePostManagementClick);
   } else {
     postsContainer.innerHTML = createMessage(
       `Could not load posts for "${profileNameToDisplay}".`,
       "error"
     );
   }
-
-  postsContainer.addEventListener("click", handlePostManagementClick);
 }
-
 setupProfilePage();

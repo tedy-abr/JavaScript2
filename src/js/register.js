@@ -85,7 +85,6 @@ async function handleRegisterSubmit(event) {
       displayMessage(errorMessage, "error");
     }
   } catch (error) {
-    console.error("Registration failed:", error);
     displayMessage("An error occurred. Please try again later.", "error");
   } finally {
     submitButton.disabled = false;

@@ -40,7 +40,6 @@ async function fetchPosts(query = null) {
 
     return data.data;
   } catch (error) {
-    console.error("Failed to fetch posts:", error);
     return [];
   }
 }

@@ -31,7 +31,6 @@ async function fetchPostToEdit(postId) {
     const result = await response.json();
     return result.data;
   } catch (error) {
-    console.error("Failed to fetch post for editing:", error);
     return null;
   }
 }
@@ -59,7 +58,6 @@ async function updatePost(postId, postData) {
       return { error: result.errors[0]?.message || "Failed to update post." };
     }
   } catch (error) {
-    console.error("Error updating post:", error);
     return { error: "An unexpected error occurred." };
   }
 }

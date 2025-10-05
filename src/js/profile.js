@@ -34,6 +34,32 @@ async function fetchProfilePosts(username) {
   }
 }
 
+async function deletePost(postId) {
+  const token = getToken();
+  const url = `${BASE_URL}social/posts/${postId}`;
+
+  try {
+    const response = await fetch(url, {
+      method: "DELETE",
+      headers: {
+        "X-Noroff-API-Key": API_KEY,
+        "Authorization": `Bearer ${token}`,
+      },
+    });
+
+    if (response.ok) {
+      return true;
+    } else {
+      const errorData = await response.json();
+      console.error("Failed to delete post:", errorData);
+      return false;
+    }
+  } catch (error) {
+    console.error("Error deleting post:", error);
+    return false;
+  }
+}
+
 function displayProfileHeader(user) {
   if (!user) {
     console.error("User data is missing, cannot display profile header.");
@@ -78,8 +104,30 @@ async function displayProfilePosts(user) {
   for (let i = 0; i < posts.length; i++) {
     const post = posts[i];
 
-    const postCardHtml = createPostCard(post, false);
+    const postCardHtml = createPostCard(post, false, true);
     postsContainer.innerHTML += postCardHtml;
+  }
+}
+
+async function handlePostManagementClick(event) {
+  if (event.target.matches(".delete-post-button")) {
+    const userIsSure = confirm(
+      "Are you sure you want to permanently delete this post?"
+    );
+
+    if (!userIsSure) {
+      return;
+    }
+
+    const postId = event.target.dataset.postId;
+
+    const success = await deletePost(postId);
+
+    if (success) {
+      event.target.closest("article").remove();
+    } else {
+      alert("There was an error deleting the post. Please try again.");
+    }
   }
 }
 
@@ -92,6 +140,8 @@ function setupProfilePage() {
   } else {
     console.error("Could not set up profile page: User not found in storage.");
   }
+  const postsContainer = document.getElementById("profile-posts-container");
+  postsContainer.addEventListener("click", handlePostManagementClick);
 }
 
 setupProfilePage();

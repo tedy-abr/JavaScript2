@@ -24,7 +24,6 @@ async function fetchProfile(username) {
     const result = await response.json();
     return result.data;
   } catch (error) {
-    console.error("Failed to fetch profile:", error);
     return null;
   }
 }
@@ -46,7 +45,6 @@ async function fetchProfilePosts(username) {
     const result = await response.json();
     return result.data;
   } catch (error) {
-    console.error("Failed to fetch profile posts:", error);
     return [];
   }
 }
@@ -68,11 +66,9 @@ async function deletePost(postId) {
       return true;
     } else {
       const errorData = await response.json();
-      console.error("Failed to delete post:", errorData);
       return false;
     }
   } catch (error) {
-    console.error("Error deleting post:", error);
     return false;
   }
 }
@@ -95,11 +91,9 @@ async function followProfile(username) {
       return result.data;
     } else {
       const errorData = await response.json();
-      console.error("Failed to follow profile:", errorData);
       return null;
     }
   } catch (error) {
-    console.error("Error following profile:", error);
     return null;
   }
 }
@@ -121,12 +115,9 @@ async function unfollowProfile(username) {
       const result = await response.json();
       return result.data;
     } else {
-      const errorData = await response.json();
-      console.error("Failed to unfollow profile:", errorData);
       return null;
     }
   } catch (error) {
-    console.error("Error unfollowing profile:", error);
     return null;
   }
 }

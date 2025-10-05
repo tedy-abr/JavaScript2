@@ -57,7 +57,6 @@ async function handleLoginSubmit(event) {
       displayMessage(errorMessage, "error");
     }
   } catch (error) {
-    console.error("Login failed:", error);
     displayMessage("An error occurred. Please try again.", "error");
   } finally {
     submitButton.disabled = false;

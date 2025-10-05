@@ -28,7 +28,6 @@ async function createPost(postData) {
       return { error: result.errors[0]?.message || "Failed to create post." };
     }
   } catch (error) {
-    console.error("Error creating post:", error);
     return { error: "An unexpected error occurred. Please try again." };
   }
 }

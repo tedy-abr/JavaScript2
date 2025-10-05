@@ -31,7 +31,6 @@ async function fetchSinglePost(postId) {
     const result = await response.json();
     return result.data;
   } catch (error) {
-    console.error("Failed to fetch single post:", error);
     return null;
   }
 }
@@ -64,7 +63,6 @@ async function postComment(postId, commentBody) {
     const result = await response.json();
     return result.data;
   } catch (error) {
-    console.error("Failed to post comment:", error);
     return { error: error.message };
   }
 }
@@ -86,11 +84,9 @@ async function deleteComment(postId, commentId) {
     if (response.ok) {
       return true;
     } else {
-      console.error("Failed to delete comment:", response.statusText);
       return false;
     }
   } catch (error) {
-    console.error("Error deleting comment:", error);
     return false;
   }
 }
@@ -113,12 +109,9 @@ async function reactToPost(postId) {
       const result = await response.json();
       return result.data;
     } else {
-      const errorData = await response.json();
-      console.error("Failed to react to post:", errorData);
       return null;
     }
   } catch (error) {
-    console.error("Error reacting to post:", error);
     return null;
   }
 }

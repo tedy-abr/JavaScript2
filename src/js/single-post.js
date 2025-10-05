@@ -69,6 +69,60 @@ async function postComment(postId, commentBody) {
   }
 }
 
+// Delete a comment by ID from the API
+async function deleteComment(postId, commentId) {
+  const token = getToken();
+  const url = `${BASE_URL}social/posts/${postId}/comment/${commentId}`;
+
+  try {
+    const response = await fetch(url, {
+      method: "DELETE",
+      headers: {
+        "X-Noroff-API-Key": API_KEY,
+        "Authorization": `Bearer ${token}`,
+      },
+    });
+
+    if (response.ok) {
+      return true;
+    } else {
+      console.error("Failed to delete comment:", response.statusText);
+      return false;
+    }
+  } catch (error) {
+    console.error("Error deleting comment:", error);
+    return false;
+  }
+}
+
+// React to a post (like/unlike)
+async function reactToPost(postId) {
+  const token = getToken();
+  const url = `${BASE_URL}social/posts/${postId}/react/👍`;
+
+  try {
+    const response = await fetch(url, {
+      method: "PUT",
+      headers: {
+        "X-Noroff-API-Key": API_KEY,
+        "Authorization": `Bearer ${token}`,
+      },
+    });
+
+    if (response.ok) {
+      const result = await response.json();
+      return result.data;
+    } else {
+      const errorData = await response.json();
+      console.error("Failed to react to post:", errorData);
+      return null;
+    }
+  } catch (error) {
+    console.error("Error reacting to post:", error);
+    return null;
+  }
+}
+
 // Get the post ID from the URL query parameters
 function getPostIdFromUrl() {
   const urlParamsString = window.location.search;
@@ -114,9 +168,10 @@ async function displaySinglePost() {
   postContainer.innerHTML = postHtml;
 
   if (post.comments && post.comments.length > 0) {
+    const loggedInUser = getUser();
     for (let i = 0; i < post.comments.length; i++) {
       const comment = post.comments[i];
-      const commentHtml = createCommentHTML(comment);
+      const commentHtml = createCommentHTML(comment, loggedInUser);
       commentsContainer.innerHTML += commentHtml;
     }
   } else {
@@ -183,8 +238,60 @@ async function handleCommentSubmit(event) {
   }
 }
 
+// Handle clicks on the comments container (for delete buttons)
+async function handleCommentsContainerClick(event) {
+  if (event.target.matches(".delete-comment-button")) {
+    const userIsSure = confirm("Are you sure you want to delete this comment?");
+    if (!userIsSure) {
+      return;
+    }
+
+    const commentId = event.target.dataset.commentId;
+    const postId = getPostIdFromUrl();
+    const success = await deleteComment(postId, commentId);
+
+    if (success) {
+      event.target.closest(".comment-element").remove();
+    } else {
+      alert("There was an error deleting the comment. Please try again.");
+    }
+  }
+}
+
+// Handle clicks on the post container (for reaction buttons)
+async function handlePostContainerClick(event) {
+  const reactButton = event.target.closest(".react-button");
+
+  if (reactButton) {
+    const postId = reactButton.dataset.postId;
+    const result = await reactToPost(postId);
+
+    if (result) {
+      const reactionsCountSpan = document.getElementById(
+        `reactions-count-${postId}`
+      );
+
+      let newTotalReactions = 0;
+      for (let i = 0; i < result.reactions.length; i++) {
+        newTotalReactions += result.reactions[i].count;
+      }
+      reactionsCountSpan.textContent = newTotalReactions;
+    } else {
+      alert("Failed to update reaction. Please try again.");
+    }
+  }
+}
+
 // Attach event listener to the comment form
 const commentForm = document.getElementById("comment-form");
 commentForm.addEventListener("submit", handleCommentSubmit);
+
+// Attach event listener to the comments container for delete buttons
+const commentsContainer = document.getElementById("comments-container");
+commentsContainer.addEventListener("click", handleCommentsContainerClick);
+
+// Attach event listener to the post container for reaction buttons
+const postContainer = document.getElementById("post-container");
+postContainer.addEventListener("click", handlePostContainerClick);
 
 displaySinglePost();

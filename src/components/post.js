@@ -44,7 +44,16 @@ export function createPostCard(post, isClickable = true) {
           ${post.body ? `<p class="text-gray-600">${post.body}</p>` : ""}
         </div>
         <div class="flex items-center justify-between text-sm text-gray-500 border-t border-gray-100 px-6 py-4">
-          <span>❤️ ${post._count.reactions} Reactions</span>
+          <button 
+            class="react-button flex items-center gap-1 hover:text-blue-600"
+            data-post-id="${post.id}"
+          >
+            <span>👍</span> 
+            
+            <span id="reactions-count-${post.id}">${
+    post._count.reactions
+  }</span>
+          </button>
           <span>💬 ${post._count.comments} Comments</span>
         </div>
       </article>

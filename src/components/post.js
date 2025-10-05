@@ -41,20 +41,33 @@ export function createPostCard(
     `;
   }
 
+  let authorHTML;
+  if (!isClickable) {
+    authorHTML = `
+      <a href="profile.html?name=${authorName}" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+        <img src="${authorAvatar}" alt="${authorName}'s avatar" class="w-12 h-12 rounded-full object-cover"/>
+        <div>
+          <span class="text-sm font-medium text-gray-700">${authorName}</span>
+          <p class="text-xs text-slate-500">Posted on: ${postDate}</p>
+        </div>
+      </a>
+    `;
+  } else {
+    authorHTML = `
+      <div class="flex items-center gap-3">
+        <img src="${authorAvatar}" alt="${authorName}'s avatar" class="w-12 h-12 rounded-full object-cover"/>
+        <div>
+          <span class="text-sm font-medium text-gray-700">${authorName}</span>
+          <p class="text-xs text-slate-500">Posted on: ${postDate}</p>
+        </div>
+      </div>
+    `;
+  }
+
   return `
     ${linkStart}
-      <article class="${articleClasses} ${!isClickable ? "post-card" : ""}">
-        <div class="flex items-center gap-3 px-6 py-4">
-          <img
-            src="${authorAvatar}"
-            alt="${authorName}'s avatar"
-            class="w-12 h-12 rounded-full object-cover"
-          />
-          <div>
-            <span class="text-sm font-medium text-gray-700">${authorName}</span>
-            <p class="text-xs text-slate-500">Posted on: ${postDate}</p>
-          </div>
-        </div>
+      <article class="${articleClasses}">
+        <div class="px-6 py-4">${authorHTML}</div>
         <div class="px-6 py-4 border-t border-gray-100 space-y-4">
           <h2 class="${titleClasses}">${post.title}</h2>
           ${

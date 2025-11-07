@@ -1,4 +1,4 @@
-import "./style.css";
+import "./scss/style.scss";
 import { Navbar } from "./components/navbar.js";
 import { logout } from "./utils/auth.js";
 

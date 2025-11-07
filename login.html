@@ -6,26 +6,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Login - SocialHub</title>
   </head>
-  <body class="bg-slate-50 text-slate-800">
+  <body class="bg-light">
     <header id="header"></header>
     <main
-      class="mx-auto flex min-h-screen max-w-5xl flex-col items-center px-6 py-16"
+      class="container mt-5"
     >
-      <section class="w-full max-w-md space-y-8">
-        <div class="space-y-2 text-center">
-          <h1 class="text-3xl font-bold text-slate-900">Welcome back</h1>
-          <p class="text-sm text-slate-600">
+    <div class="row justify-content-center">
+
+      <section class="col-md-8 col-lg-6">
+        <div class="text-center mb-4">
+          <h1 class="display-5 fw-bold">Welcome back</h1>
+          <p class="lead">
             Enter your email and password to get back into SocialHub.
           </p>
         </div>
-        <form id="login-form" class="space-y-5 rounded-lg bg-white p-8 shadow">
+        <form id="login-form" class="card p-4 shadow-sm">
           <div id="message-container" class="hidden"></div>
-          <div class="space-y-2">
-            <label class="block text-sm font-medium text-slate-700" for="email"
+          <div class="mb-3">
+            <label class="form-label" for="email"
               >Email</label
             >
             <input
-              class="w-full rounded-md border border-slate-300 px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              class="form-control"
               id="email"
               name="email"
               type="email"
@@ -33,14 +35,14 @@
               required
             />
           </div>
-          <div class="space-y-2">
+          <div class="mb-3">
             <label
-              class="block text-sm font-medium text-slate-700"
+              class="form-label"
               for="password"
               >Password</label
             >
             <input
-              class="w-full rounded-md border border-slate-300 px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              class="form-control"
               id="password"
               name="password"
               type="password"
@@ -50,20 +52,21 @@
           </div>
           <button
             type="submit"
-            class="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-blue-700"
+            class="btn btn-primary w-100"
           >
             Log in
           </button>
         </form>
-        <p class="text-center text-sm text-slate-600">
+        <p class="text-center text-muted mt-3">
           New to SocialHub?
           <a
-            class="font-semibold text-blue-600 hover:underline"
             href="register.html"
             >Create an account</a
           >.
         </p>
       </section>
+    </div>
+      
     </main>
     <script type="module" src="/src/js/login.js"></script>
     <script type="module" src="/src/main.js"></script>

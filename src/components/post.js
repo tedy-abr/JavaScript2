@@ -8,32 +8,28 @@ export function createPostCard(
   const postImage = post.media?.url;
   const postImageAlt = post.media?.alt || post.title;
   const postDate = new Date(post.created).toLocaleDateString();
+  const TagName = isClickable ? "a" : "article";
+  const linkHref = isClickable ? `href="single-post.html?id=${post.id}"` : "";
 
-  let linkStart = "";
-  let linkEnd = "";
-  let articleClasses = "bg-white rounded-xl shadow-md overflow-hidden";
-  let titleClasses = "text-xl font-semibold text-gray-900 mb-2";
+  let articleClasses = "card shadow-sm text-decoration-none text-dark";
+  let titleClasses = "h5 card-title fw-semibold mb-2";
 
   if (isClickable) {
-    linkStart = `<a href="single-post.html?id=${post.id}" class="block group post-card">`;
-    linkEnd = `</a>`;
-    articleClasses += " transition-shadow group-hover:shadow-lg";
-    titleClasses += " transition-colors group-hover:text-blue-600";
   }
-  let managementFooterHTML = "";
 
+  let managementFooterHTML = "";
   if (showManagementButtons) {
     managementFooterHTML = `
-      <div class="border-t border-gray-200 px-6 py-3 flex justify-end gap-4">
+      <div class="card-footer bg-light d-flex justify-content-end gap-3">
         <a 
           href="edit-post.html?id=${post.id}" 
-          class="text-sm font-medium text-blue-600 hover:underline"
+          class="btn btn-sm btn-outline-primary"
         >
           Edit
         </a>
         <button 
           data-post-id="${post.id}" 
-          class="delete-post-button text-sm font-medium text-red-600 hover:underline"
+          class="delete-post-button btn btn-sm btn-outline-danger"
         >
           Delete
         </button>
@@ -42,54 +38,61 @@ export function createPostCard(
   }
 
   let authorHTML;
+  const authorClasses = "d-flex align-items-center gap-3";
+  const avatarClasses = "rounded-circle object-fit-cover";
+
   if (!isClickable) {
     authorHTML = `
-      <a href="profile.html?name=${authorName}" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
-        <img src="${authorAvatar}" alt="${authorName}'s avatar" class="w-12 h-12 rounded-full object-cover"/>
+      <a href="profile.html?name=${authorName}" class="${authorClasses} text-decoration-none">
+        <img src="${authorAvatar}" alt="${authorName}'s avatar" class="${avatarClasses}" style="width: 48px; height: 48px;"/>
         <div>
-          <span class="text-sm font-medium text-gray-700">${authorName}</span>
-          <p class="text-xs text-slate-500">Posted on: ${postDate}</p>
+          <span class="small fw-medium text-dark">${authorName}</span>
+          <p class="small text-muted mb-0">Posted on: ${postDate}</p>
         </div>
       </a>
     `;
   } else {
     authorHTML = `
-      <div class="flex items-center gap-3">
-        <img src="${authorAvatar}" alt="${authorName}'s avatar" class="w-12 h-12 rounded-full object-cover"/>
+      <div class="${authorClasses}">
+        <img src="${authorAvatar}" alt="${authorName}'s avatar" class="${avatarClasses}" style="width: 48px; height: 48px;"/>
         <div>
-          <span class="text-sm font-medium text-gray-700">${authorName}</span>
-          <p class="text-xs text-slate-500">Posted on: ${postDate}</p>
+          <span class="small fw-medium text-dark">${authorName}</span>
+          <p class="small text-muted mb-0">Posted on: ${postDate}</p>
         </div>
       </div>
     `;
   }
 
   return `
-    ${linkStart}
-      <article class="${articleClasses}">
-        <div class="px-6 py-4">${authorHTML}</div>
-        <div class="px-6 py-4 border-t border-gray-100 space-y-4">
-          <h2 class="${titleClasses}">${post.title}</h2>
-          ${
-            postImage
-              ? `<img src="${postImage}" alt="${postImageAlt}" class="w-full h-auto max-h-96 object-cover rounded-md" />`
-              : ""
-          }
-          ${post.body ? `<p class="text-gray-600">${post.body}</p>` : ""}
-        </div>
-        <div class="flex items-center justify-between text-sm text-gray-500 border-t border-gray-100 px-6 py-4">
-          <button class="react-button flex items-center gap-1 hover:text-blue-600" data-post-id="${
-            post.id
-          }">
-            <span>👍</span>
-            <span id="reactions-count-${post.id}">${
+    <${TagName} ${linkHref} class="${articleClasses}">
+      <div class="card-header bg-white border-0 py-3">${authorHTML}</div>
+
+      <div class="card-body pt-0">
+        <h2 class="${titleClasses}">${post.title}</h2>
+        ${
+  postImage
+    ? `<img src="${postImage}" alt="${postImageAlt}" class="post-image img-fluid rounded mb-3" />`
+    : ""
+}
+        ${
+          post.body
+            ? `<p class="card-text">${post.body}</p>`
+            : ""
+        }
+      </div>
+
+      <div class="card-footer bg-white d-flex justify-content-between align-items-center small text-muted py-3">
+        <button class="react-button btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" data-post-id="${
+          post.id
+        }">
+          <span>👍</span>
+          <span id="reactions-count-${post.id}">${
     post._count.reactions
   }</span>
-          </button>
-          <span>💬 ${post._count.comments} Comments</span>
-        </div>
-        ${managementFooterHTML}
-      </article>
-    ${linkEnd}
+        </button>
+        <span>💬 ${post._count.comments} Comments</span>
+      </div>
+      ${managementFooterHTML}
+    </${TagName}>
   `;
 }

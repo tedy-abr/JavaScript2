@@ -5,35 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Feed</title>
   </head>
-  <body class="bg-gray-100 min-h-screen">
+  <body class="bg-light min-vh-100">
     <header id="header"></header>
-    <main class="max-w-4xl mx-auto py-10 px-4">
-      <a
-        href="create-post.html"
-        class="block text-center mb-6 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
-      >
-        Create New Post
-      </a>
-      <form id="search-form" class="mb-8 flex gap-2">
-        <label for="search-input" class="sr-only">Search posts</label>
+    <main class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-10 col-xl-8">
 
-        <input
-          type="search"
-          name="query"
-          id="search-input"
-          class="w-full rounded-md border border-gray-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          placeholder="Search for posts by title or content..."
-        />
-
-        <button
-          type="submit"
-          class="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
+        <a
+          href="create-post.html"
+          class="btn btn-primary btn-lg w-100 mb-4"
         >
-          Search
-        </button>
-      </form>
-      <div id="posts-container" class="space-y-6"></div>
-    </main>
+          Create New Post
+        </a>
+      
+        <form id="search-form" class="input-group mb-4">
+          <label for="search-input" class="visually-hidden">Search posts</label>
+
+          <input
+            type="search"
+            name="query"
+            id="search-input"
+            class="form-control"
+            placeholder="Search for posts by title or content..."
+          />
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+          >
+            Search
+          </button>
+        </form>
+      
+        <div id="posts-container" class="d-grid gap-4"></div>
+
+      </div>
+    </div>
+  </main>
     <script type="module" src="/src/js/feed.js"></script>
     <script type="module" src="/src/main.js"></script>
   </body>

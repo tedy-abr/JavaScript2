@@ -1,4 +1,10 @@
-@use "../../node_modules/bootstrap/scss/bootstrap.scss";
+@use "custom-variables" as *;
+
+@use "../../node_modules/bootstrap/scss/bootstrap.scss" with (
+  
+  $btn-padding-y: $btn-padding-y,
+  $btn-padding-x: $btn-padding-x
+);
 
 .post-image {
   height: 400px;

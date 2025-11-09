@@ -42,7 +42,7 @@ export function Navbar() {
         </button>
 
         <div class="collapse navbar-collapse" id="navbarContent">
-          <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
             ${loggedIn ? loggedInLinks : loggedOutLinks}
           </ul>
         </div>

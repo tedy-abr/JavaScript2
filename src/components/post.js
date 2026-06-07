@@ -1,7 +1,7 @@
 export function createPostCard(
   post,
   isClickable = true,
-  showManagementButtons = false
+  showManagementButtons = false,
 ) {
   const authorAvatar = post.author?.avatar?.url || "https://picsum.photos/48";
   const authorName = post.author?.name || "Unknown Author";
@@ -9,17 +9,28 @@ export function createPostCard(
   const postImageAlt = post.media?.alt || post.title;
   const postDate = new Date(post.created).toLocaleDateString();
 
-  let linkStart = "";
-  let linkEnd = "";
   let articleClasses = "bg-white rounded-xl shadow-md overflow-hidden";
   let titleClasses = "text-xl font-semibold text-gray-900 mb-2";
 
+  let titleHTML = `<h2 class="${titleClasses}">${post.title}</h2>`;
+  let imageHTML = postImage
+    ? `<img src="${postImage}" alt="${postImageAlt}" class="w-full h-auto max-h-96 object-cover rounded-md" />`
+    : "";
+
   if (isClickable) {
-    linkStart = `<a href="single-post.html?id=${post.id}" class="block group post-card">`;
-    linkEnd = `</a>`;
-    articleClasses += " transition-shadow group-hover:shadow-lg";
-    titleClasses += " transition-colors group-hover:text-blue-600";
+    articleClasses += " transition-shadow hover:shadow-lg";
+    titleHTML = `
+      <a href="single-post.html?id=${post.id}" class="hover:underline hover:text-blue-600 transition-colors inline-block mb-2">
+        <h2 class="text-xl font-semibold text-gray-900">${post.title}</h2>
+      </a>`;
+    if (postImage) {
+      imageHTML = `
+        <a href="single-post.html?id=${post.id}" class="block hover:opacity-90 transition-opacity">
+          <img src="${postImage}" alt="${postImageAlt}" class="w-full h-auto max-h-96 object-cover rounded-md" />
+        </a>`;
+    }
   }
+
   let managementFooterHTML = "";
 
   if (showManagementButtons) {
@@ -65,31 +76,26 @@ export function createPostCard(
   }
 
   return `
-    ${linkStart}
       <article class="${articleClasses}">
         <div class="px-6 py-4">${authorHTML}</div>
         <div class="px-6 py-4 border-t border-gray-100 space-y-4">
-          <h2 class="${titleClasses}">${post.title}</h2>
-          ${
-            postImage
-              ? `<img src="${postImage}" alt="${postImageAlt}" class="w-full h-auto max-h-96 object-cover rounded-md" />`
-              : ""
-          }
+          ${titleHTML}
+          ${imageHTML}
           ${post.body ? `<p class="text-gray-600">${post.body}</p>` : ""}
+          ${isClickable ? `<a href="single-post.html?id=${post.id}" class="inline-block mt-2 text-sm font-semibold text-blue-600 hover:underline">View full post &rarr;</a>` : ""}
         </div>
         <div class="flex items-center justify-between text-sm text-gray-500 border-t border-gray-100 px-6 py-4">
-          <button class="react-button flex items-center gap-1 hover:text-blue-600" data-post-id="${
+          <button class="react-button flex items-center gap-1 hover:text-blue-600" aria-label="Like post" data-post-id="${
             post.id
           }">
             <span>👍</span>
             <span id="reactions-count-${post.id}">${
-    post._count.reactions
-  }</span>
+              post._count.reactions
+            }</span>
           </button>
           <span>💬 ${post._count.comments} Comments</span>
         </div>
         ${managementFooterHTML}
       </article>
-    ${linkEnd}
   `;
 }

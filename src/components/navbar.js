@@ -32,8 +32,12 @@ export function Navbar() {
         <button
           type="button"
           class="inline-flex items-center justify-center rounded-md p-2 text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 sm:hidden"
-          onclick="const menu = document.getElementById('mobile-menu'); if (menu) { menu.classList.toggle('hidden'); }"
+          onclick="const menu = document.getElementById('mobile-menu'); if (menu) { const isHidden = menu.classList.toggle('hidden'); this.setAttribute('aria-expanded', !isHidden); }"
+          aria-controls="mobile-menu"
+          aria-expanded="false"
+          aria-label="Open main menu"
         >
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
         </button>
         <ul class="hidden items-center gap-6 text-sm font-medium text-slate-600 sm:flex">
           ${loggedIn ? loggedInLinks : loggedOutLinks}

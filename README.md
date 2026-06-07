@@ -1,6 +1,6 @@
 # SocialHub
 
-![SocialHub Home Page](./screenshots/home.png)
+![SocialHub Home Page](./screenshots/SocialHub-HomePage.png)
 
 ## 📖 Description
 
